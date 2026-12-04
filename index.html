@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Cyber Threat Operations Center - Screen 1 Macro</title>
+    <style>
+        :root {
+            --cyber-bg: #060a13;
+            --cyber-card: #0c1322;
+            --cyber-green: #00ff66;
+            --cyber-blue: #00f0ff;
+            --cyber-red: #ff3366;
+            --cyber-yellow: #ffb800;
+            --text-main: #e2e8f0;
+            --text-muted: #475569;
+            --font-terminal: 'Courier New', Courier, monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--cyber-bg);
+            color: var(--text-main);
+            font-family: var(--font-terminal);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            border: 2px solid var(--cyber-blue);
+        }
+
+        header {
+            background: linear-gradient(90deg, #090f1c 0%, #111a2e 100%);
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--cyber-blue);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.15);
+        }
+
+        .terminal-title h1 { font-size: 1.4rem; letter-spacing: 2px; color: var(--cyber-blue); text-transform: uppercase; }
+        .terminal-title span { font-size: 0.8rem; color: var(--text-muted); }
+
+        .system-status { display: flex; gap: 30px; }
+        .status-node { font-size: 0.9rem; }
+        .status-node label { color: var(--text-muted); display: block; margin-bottom: 2px; font-size: 0.75rem; }
+        .status-node span { font-weight: bold; text-transform: uppercase; }
+
+        .text-green { color: var(--cyber-green); }
+        .text-red { color: var(--cyber-red); animation: pulse 1.5s infinite; }
+
+        .nav-links { display: flex; gap: 10px; }
+        .btn-nav {
+            background: transparent; border: 1px solid var(--cyber-blue); color: var(--cyber-blue);
+            padding: 6px 12px; cursor: pointer; font-family: var(--font-terminal); font-size: 0.8rem;
+            text-transform: uppercase; font-weight: bold; transition: all 0.2s ease;
+        }
+        .btn-nav:hover { background-color: rgba(0, 240, 255, 0.1); box-shadow: 0 0 10px var(--cyber-blue); }
+
+        .workspace { display: flex; flex: 1; height: calc(100vh - 115px); }
+
+        /* Scrollable Sidebar Control Deck */
+        .sidebar {
+            width: 350px; background-color: #080d18; border-right: 1px solid rgba(0, 240, 255, 0.2);
+            padding: 20px; display: flex; flex-direction: column; gap: 20px; overflow-y: auto; max-height: 100%;
+        }
+
+        /* Custom Cyber Scrollbar */
+        .sidebar::-webkit-scrollbar { width: 6px; }
+        .sidebar::-webkit-scrollbar-track { background: #060a13; }
+        .sidebar::-webkit-scrollbar-thumb { background: var(--cyber-blue); border-radius: 3px; }
+
+        .widget-box {
+            background-color: var(--cyber-card); border: 1px solid rgba(0, 240, 255, 0.15);
+            padding: 15px; border-radius: 4px; position: relative;
+        }
+        .widget-box::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 8px; height: 8px;
+            border-top: 2px solid var(--cyber-blue); border-left: 2px solid var(--cyber-blue);
+        }
+        .widget-title { font-size: 0.85rem; color: var(--cyber-blue); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid rgba(0, 240, 255, 0.1); padding-bottom: 5px; }
+
+        .counter-display { font-size: 2.2rem; font-weight: bold; color: var(--cyber-green); text-shadow: 0 0 10px rgba(0, 255, 102, 0.3); font-family: monospace; }
+        .threat-display { font-size: 1.8rem; font-weight: bold; color: var(--cyber-red); text-shadow: 0 0 10px rgba(255, 51, 102, 0.3); }
+
+        .ranking-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+        .ranking-item {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255, 255, 255, 0.01); padding: 6px 10px; border-left: 3px solid var(--cyber-blue); font-size: 0.8rem;
+        }
+        .ranking-item.high-risk { border-left-color: var(--cyber-red); background: rgba(255, 51, 102, 0.04); }
+
+        .map-stage { flex: 1; background-color: var(--cyber-bg); position: relative; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .world-map-svg { width: 100%; height: auto; max-height: 85%; }
+
+        .continent-group { fill: #131b2e; stroke: #223154; stroke-width: 1.5; cursor: pointer; transition: all 0.3s ease; }
+        .continent-group:hover { fill: #1b2742; stroke: var(--cyber-blue); filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.4)); }
+
+        .map-label { font-weight: bold; font-size: 13px; letter-spacing: 1px; pointer-events: none; fill: #5a6e85; transition: fill 0.3s ease; text-anchor: middle; }
+        .continent-group:hover .map-label { fill: var(--cyber-blue); }
+
+        .threat-ping {
+            position: absolute; width: 12px; height: 12px; background-color: var(--cyber-red); border-radius: 50%;
+            pointer-events: none; transform: translate3d(-50%, -50%, 0); box-shadow: 0 0 8px var(--cyber-red);
+        }
+        .threat-ping::after {
+            content: ''; position: absolute; width: 100%; height: 100%; border-radius: 50%; border: 2px solid var(--cyber-red);
+            animation: ping-expand 1.2s cubic-bezier(0, 0, 0.2, 1) infinite; top: 0; left: 0;
+        }
+
+        /* Live Scrolling Threat Ticker Bar */
+        .live-ticker-bar {
+            background-color: #03060c; border-top: 1px solid rgba(0, 240, 255, 0.2);
+            height: 40px; display: flex; align-items: center; overflow: hidden; white-space: nowrap; position: relative;
+        }
+        .ticker-title {
+            background: #0c1322; color: var(--cyber-blue); padding: 0 15px; height: 100%;
+            display: flex; align-items: center; font-size: 0.75rem; text-transform: uppercase; font-weight: bold;
+            border-right: 1px solid rgba(0, 240, 255, 0.2); z-index: 5;
+        }
+        .ticker-content {
+            display: inline-block; animation: ticker-scroll 25s linear infinite; font-size: 0.8rem; color: var(--text-main); padding-left: 20px;
+        }
+        .ticker-item { margin-right: 40px; }
+        .ticker-item span { color: var(--cyber-red); font-weight: bold; }
+
+        @keyframes ticker-scroll {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-50%, 0, 0); }
+        }
+
+        @keyframes ping-expand { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(4); opacity: 0; } }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        .terminal-footer {
+            background-color: #05080f; padding: 4px 20px; font-size: 0.7rem; color: var(--text-muted);
+            border-top: 1px solid rgba(0, 240, 255, 0.1); display: flex; justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="terminal-title">
+            <h1>Global Cyber Threat Operations Center</h1>
+            <span>Screen 1: Macro Terminal // 7 Continents Monitored</span>
+        </div>
+        <div class="nav-links">
+            <button class="btn-nav" onclick="window.location.href='regional.html'">🗺️ Regional View</button>
+            <button class="btn-nav" onclick="window.location.href='analytics.html'">📊 Analytics</button>
+            <button class="btn-nav" onclick="window.location.href='admin.html'">⚙️ Admin</button>
+        </div>
+        <div class="system-status">
+            <div class="status-node"><label>System Integrity</label><span class="text-green">Nominal</span></div>
+            <div class="status-node"><label>Network Link</label><span class="text-red">Secured</span></div>
+        </div>
+    </header>
+
+    <div class="workspace">
+        <aside class="sidebar">
+            <div class="widget-box">
+                <div class="widget-title">Global Block Counter</div>
+                <div class="counter-display" id="globalCounter">1,428,594</div>
+                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 5px;">Real-Time Attack Redirection</p>
+            </div>
+
+            <div class="widget-box">
+                <div class="widget-title">Active Threat Level</div>
+                <div class="threat-display">SEVERE</div>
+                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 5px;">Condition Rating Level 5</p>
+            </div>
+
+            <div class="widget-box" style="flex: 1;">
+                <div class="widget-title">Continent Risk Rankings</div>
+                <ul class="ranking-list">
+                    <li class="ranking-item high-risk"><span>1. North America</span><strong>642K events</strong></li>
+                    <li class="ranking-item high-risk"><span>2. Europe</span><strong>411K events</strong></li>
+                    <li class="ranking-item"><span>3. Asia</span><strong>219K events</strong></li>
+                    <li class="ranking-item"><span>4. South America</span><strong>98K events</strong></li>
+                    <li class="ranking-item"><span>5. Africa</span><strong>43K events</strong></li>
+                    <li class="ranking-item"><span>6. Australia</span><strong>12K events</strong></li>
+                    <li class="ranking-item"><span>7. Antarctica</span><strong>2.1K events</strong></li>
+                </ul>
+            </div>
+        </aside>
+
+        <main class="map-stage" id="mapStage">
+            <svg class="world-map-svg" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+                <g class="continent-group" onclick="window.location.href='regional.html?continent=North+America'">
+                    <path d="M100,80 L250,50 L320,130 L260,240 L160,220 L100,150 Z"></path>
+                    <text x="210" y="130" class="map-label">NORTH AMERICA</text>
+                </g>
+                <g class="continent-group" onclick="window.location.href='regional.html?continent=South+America'">
+                    <path d="M280,280 L350,260 L400,340 L350,440 L290,380 Z"></path>
+                    <text x="345" y="350" class="map-label">SOUTH AMERICA</text>
+                </g>
+                <g class="continent-group" onclick="window.location.href='regional.html?continent=Europe'">     
+                    <path d="M520,70 L630,50 L680,130 L590,160 L510,120 Z"></path>
+                    <text x="590" y="100" class="map-label">EUROPE</text>
+                </g>
+                <g class="continent-group" onclick="window.location.href='regional.html?continent=Africa'">
+                    <path d="M530,180 L660,170 L690,320 L580,380 L500,260 Z"></path>
+                    <text x="595" y="270" class="map-label">AFRICA</text>
+                </g>
+                <g class="continent-group" onclick="window.location.href='regional.html?continent=Asia'">
+                    <path d="M660,40 L900,30 L950,220 L750,240 L680,150 Z"></path>
+                    <text x="800" y="120" class="map-label">ASIA</text>
+                </g>
+                <g class="continent-group" onclick="window.location.href='regional.html?continent=Australia'">
+                    <path d="M800,340 L920,330 L940,420 L820,430 Z"></path>
+                    <text x="870" y="380" class="map-label">AUSTRALIA</text>
+                </g>
+                <g class="continent-group" onclick="window.location.href='regional.html?continent=Antarctica'">
+                    <path d="M150,470 L850,470 L900,490 L100,490 Z"></path>
+                    <text x="500" y="483" class="map-label">ANTARCTICA</text>
+                </g>
+            </svg>
+        </main>
+    </div>
+
+    <!-- Live Scrolling Threat Ticker Bar -->
+    <div class="live-ticker-bar">
+        <div class="ticker-title">Live Threat Stream</div>
+        <div style="overflow: hidden; flex: 1;">
+            <div class="ticker-content" id="tickerContent">
+                <span class="ticker-item">[08:42:11] <span>DDoS Matrix</span> Source: Munich, DE -> Target: Raleigh, NC</span>
+                <span class="ticker-item">[08:42:14] <span>Phishing Inbound</span> Source: Seoul, KR -> Target: Atlanta, GA</span>
+                <span class="ticker-item">[08:42:18] <span>Malware Payload</span> Source: London, UK -> Target: Austin, TX</span>
+                <span class="ticker-item">[08:42:22] <span>Brute Force Core</span> Source: Tokyo, JP -> Target: San Jose, CA</span>
+            </div>
+        </div>
+    </div>
+
+    <footer class="terminal-footer">
+        <div>© Global Cyber Threat Operations Center</div>
+        <div id="liveClock">00:00:00 UTC</div>
+    </footer>
+
+    <script>
+        let attackCounter = 1428594;
+        const counterElement = document.getElementById('globalCounter');
+        setInterval(() => {
+            attackCounter += Math.floor(Math.random() * 4) + 1;
+            counterElement.innerText = attackCounter.toLocaleString();
+        }, 1200);
+
+        function createThreatPing() {
+            const mapStage = document.getElementById('mapStage');
+            const ping = document.createElement('div');
+            ping.classList.add('threat-ping');
+            const stageBounds = mapStage.getBoundingClientRect();
+            ping.style.left = `${Math.random() * (stageBounds.width - 60) + 30}px`;
+            ping.style.top = `${Math.random() * (stageBounds.height - 60) + 30}px`;
+            mapStage.appendChild(ping);
+            setTimeout(() => ping.remove(), 3000);
+        }
+        setInterval(createThreatPing, 2000);
+
+        const tickerContainer = document.getElementById('tickerContent');
+        const attackTypes = ["DDoS Matrix", "Phishing Inbound", "Malware Payload", "Brute Force Core", "SQL Injection Probe"];
+        const cities = ["Munich, DE", "London, UK", "Tokyo, JP", "Sydney, AU", "Paris, FR", "Seoul, KR", "Sao Paulo, BR"];
+        const targets = ["Raleigh, NC", "Atlanta, GA", "Austin, TX", "San Jose, CA", "Reston, VA", "Columbus, OH"];
+
+        setInterval(() => {
+            const timeStr = new Date().toLocaleTimeString();
+            const type = attackTypes[Math.floor(Math.random() * attackTypes.length)];
+            const src = cities[Math.floor(Math.random() * cities.length)];
+            const tgt = targets[Math.floor(Math.random() * targets.length)];
+            
+            const newItem = document.createElement('span');
+            newItem.className = 'ticker-item';
+            newItem.innerHTML = `[${timeStr}] <span>${type}</span> Source: ${src} -> Target: ${tgt}`;
+            tickerContainer.appendChild(newItem);
+
+            if (tickerContainer.children.length > 15) {
+                tickerContainer.removeChild(tickerContainer.firstChild);
+            }
+        }, 3000);
+
+        function updateSystemClock() {
+            document.getElementById('liveClock').innerText = new Date().toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
+        }
+        setInterval(updateSystemClock, 1000);
+        updateSystemClock();
+    </script>
+</body>
+</html>

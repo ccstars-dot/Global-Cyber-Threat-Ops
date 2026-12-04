@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Cyber Threat Operations Center - Screen 3 Analytics</title>
+    <style>
+        :root {
+            --cyber-bg: #060a13;
+            --cyber-card: #0c1322;
+            --cyber-green: #00ff66;
+            --cyber-blue: #00f0ff;
+            --cyber-red: #ff3366;
+            --cyber-yellow: #ffb800;
+            --text-main: #e2e8f0;
+            --text-muted: #475569;
+            --font-terminal: 'Courier New', Courier, monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--cyber-bg);
+            color: var(--text-main);
+            font-family: var(--font-terminal);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            border: 2px solid var(--cyber-blue);
+        }
+
+        header {
+            background: linear-gradient(90deg, #090f1c 0%, #111a2e 100%);
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--cyber-blue);
+        }
+
+        .terminal-title h1 { font-size: 1.4rem; letter-spacing: 2px; color: var(--cyber-blue); text-transform: uppercase; }
+        .terminal-title span { font-size: 0.8rem; color: var(--text-muted); display: block; }
+
+        .nav-buttons { display: flex; gap: 10px; }
+        .btn-nav {
+            background: transparent; border: 1px solid var(--cyber-blue); color: var(--cyber-blue);
+            padding: 6px 14px; cursor: pointer; font-family: var(--font-terminal); font-size: 0.8rem;
+            text-transform: uppercase; font-weight: bold; transition: all 0.2s ease;
+        }
+        .btn-nav:hover { background-color: rgba(0, 240, 255, 0.1); box-shadow: 0 0 10px var(--cyber-blue); }
+
+        .workspace { display: flex; flex-direction: column; flex: 1; height: calc(100vh - 75px); padding: 20px; gap: 20px; }
+
+        .chart-row { display: flex; gap: 20px; height: 35%; }
+        .chart-box {
+            flex: 1; background-color: var(--cyber-card); border: 1px solid rgba(0, 240, 255, 0.15);
+            border-radius: 4px; padding: 15px; display: flex; flex-direction: column;
+        }
+        .chart-title {
+            font-size: 0.85rem; color: var(--cyber-blue); margin-bottom: 12px; text-transform: uppercase;
+            letter-spacing: 1px; border-bottom: 1px solid rgba(0, 240, 255, 0.1); padding-bottom: 5px;
+        }
+
+        .bar-container { display: flex; flex-direction: column; gap: 10px; justify-content: center; flex: 1; }
+        .bar-row { display: flex; align-items: center; font-size: 0.8rem; }
+        .bar-label { width: 140px; color: #94a3b8; }
+        .bar-track { flex: 1; background: rgba(255, 255, 255, 0.05); height: 12px; border-radius: 2px; overflow: hidden; margin-right: 15px; border: 1px solid rgba(0, 240, 255, 0.05); }
+        .bar-fill { height: 100%; width: 0%; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 0 8px rgba(0, 240, 255, 0.4); }
+        .bar-value { width: 50px; text-align: right; font-weight: bold; color: var(--cyber-green); }
+
+        /* Scrollable Terminal Log Feed */
+        .terminal-feed-box {
+            flex: 1; background-color: #03060c; border: 1px solid rgba(255, 51, 102, 0.2);
+            border-radius: 4px; padding: 15px; display: flex; flex-direction: column; position: relative; overflow: hidden;
+        }
+        
+        .log-stream {
+            flex: 1; overflow-y: auto; font-size: 0.85rem; line-height: 1.6;
+            display: flex; flex-direction: column; gap: 4px; padding-right: 5px;
+        }
+
+        /* Custom Scrollbar for Log Stream so you can view previous logs */
+        .log-stream::-webkit-scrollbar { width: 6px; }
+        .log-stream::-webkit-scrollbar-track { background: #03060c; }
+        .log-stream::-webkit-scrollbar-thumb { background: var(--cyber-red); border-radius: 3px; }
+
+        .log-entry { white-space: nowrap; border-left: 2px solid transparent; padding-left: 8px; }
+        .log-entry.ddos { color: #ff4a4a; border-left-color: var(--cyber-red); }
+        .log-entry.phish { color: #ffb800; border-left-color: var(--cyber-yellow); }
+        .log-entry.malware { color: #00ff66; border-left-color: var(--cyber-green); }
+        .log-entry.brute { color: #00f0ff; border-left-color: var(--cyber-blue); }
+
+        .terminal-footer {
+            background-color: #05080f; padding: 6px 20px; font-size: 0.75rem; color: var(--text-muted);
+            border-top: 1px solid rgba(0, 240, 255, 0.1); display: flex; justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="terminal-title">
+            <h1>Screen 3: Threat Analytics & Live Graphs</h1>
+            <span>Real-Time Vector Distribution & Packet Intercept Stream</span>
+        </div>
+        <div class="nav-buttons">
+            <button class="btn-nav" onclick="window.location.href='regional.html'">⬅️ Back: Regional View</button>
+            <button class="btn-nav" onclick="window.location.href='admin.html'">Next: Admin ➡️</button>
+        </div>
+    </header>
+
+    <div class="workspace">
+        <div class="chart-row">
+            <div class="chart-box">
+                <div class="chart-title">Threat Vector Distribution Profile (Live Bar Graphs)</div>
+                <div class="bar-container">
+                    <div class="bar-row">
+                        <span class="bar-label">DDoS Matrix</span>
+                        <div class="bar-track"><div class="bar-fill" id="bar-ddos" style="background-color: var(--cyber-red);"></div></div>
+                        <span class="bar-value" id="val-ddos">0%</span>
+                    </div>
+                    <div class="bar-row">
+                        <span class="bar-label">Phishing Inbound</span>
+                        <div class="bar-track"><div class="bar-fill" id="bar-phish" style="background-color: var(--cyber-yellow);"></div></div>
+                        <span class="bar-value" id="val-phish">0%</span>
+                    </div>
+                    <div class="bar-row">
+                        <span class="bar-label">Malware Payload</span>
+                        <div class="bar-track"><div class="bar-fill" id="bar-malware" style="background-color: var(--cyber-green);"></div></div>
+                        <span class="bar-value" id="val-malware">0%</span>
+                    </div>
+                    <div class="bar-row">
+                        <span class="bar-label">Brute Force Core</span>
+                        <div class="bar-track"><div class="bar-fill" id="bar-brute" style="background-color: var(--cyber-blue);"></div></div>
+                        <span class="bar-value" id="val-brute">0%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="terminal-feed-box">
+            <div class="chart-title" style="color: var(--cyber-red); border-bottom-color: rgba(255,51,102,0.15)">Live Packet Intercept Logger Feed (Scrollable History Buffer)</div>
+            <div class="log-stream" id="logStreamDeck"></div>
+        </div>
+    </div>
+
+    <footer class="terminal-footer">
+        <div>STREAMING INTERFACE PROTOCOL: SCREEN 3 ANALYTICS</div>
+        <div id="liveClock">00:00:00 UTC</div>
+    </footer>
+
+    <script>
+        const threatVariants = [
+            { type: 'DDoS Matrix Attack', class: 'ddos', elementId: 'ddos' },
+            { type: 'Phishing Intercept', class: 'phish', elementId: 'phish' },
+            { type: 'Malware Payload Injection', class: 'malware', elementId: 'malware' },
+            { type: 'Brute Force Attempt', class: 'brute', elementId: 'brute' }
+        ];
+
+        const globalHubs = ["Munich, DE", "London, UK", "Tokyo, JP", "Sydney, AU", "Paris, FR", "Seoul, KR", "Sao Paulo, BR", "Cairo, EG"];
+        const targetedFacilities = ["Raleigh Grid, NC", "Atlanta Hub, GA", "Austin Core, TX", "San Jose Cluster, CA", "Frankfurt Node, DE", "Tokyo Relay, JP"];
+
+        let distributions = { ddos: 35, phish: 25, malware: 22, brute: 18 };
+        const streamContainer = document.getElementById('logStreamDeck');
+
+        function triggerLiveStreamPacket() {
+            const targetVariant = threatVariants[Math.floor(Math.random() * threatVariants.length)];
+            const originCity = globalHubs[Math.floor(Math.random() * globalHubs.length)];
+            const targetCity = targetedFacilities[Math.floor(Math.random() * targetedFacilities.length)];
+            const timeStr = new Date().toLocaleTimeString();
+            const ipBlock = `${Math.floor(Math.random() * 150 + 100)}.${Math.floor(Math.random() * 200)}.${Math.floor(Math.random() * 50)}.${Math.floor(Math.random() * 254 + 1)}`;
+            
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${targetVariant.class}`;
+            logEntry.innerText = `[${timeStr}] - ${targetVariant.type} - Source: ${originCity} [IP: ${ipBlock}] -> Target: ${targetCity}`;
+            streamContainer.appendChild(logEntry);
+
+            // Auto-scroll to bottom on new entry, but allows manual scrolling up to see previous history
+            streamContainer.scrollTop = streamContainer.scrollHeight;
+
+            shiftMetricsDistribution(targetVariant.elementId);
+        }
+
+        function shiftMetricsDistribution(activeKey) {
+            Object.keys(distributions).forEach(key => {
+                if (key === activeKey) {
+                    distributions[key] = Math.min(60, distributions[key] + 1.5);
+                } else {
+                    distributions[key] = Math.max(5, distributions[key] - 0.5);
+                }
+            });
+
+            const sumTotal = Object.values(distributions).reduce((a, b) => a + b, 0);
+            Object.keys(distributions).forEach(key => {
+                const standardizedPercentage = ((distributions[key] / sumTotal) * 100).toFixed(1);
+                document.getElementById(`bar-${key}`).style.width = `${standardizedPercentage}%`;
+                document.getElementById(`val-${key}`).innerText = `${standardizedPercentage}%`;
+            });
+        }
+
+        function updateSystemClock() {
+            document.getElementById('liveClock').innerText = new Date().toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
+        }
+        setInterval(updateSystemClock, 1000);
+        updateSystemClock();
+        setInterval(triggerLiveStreamPacket, 850);
+        shiftMetricsDistribution('');
+    </script>
+</body>
+</html>

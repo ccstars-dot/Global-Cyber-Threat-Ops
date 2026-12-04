@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Cyber Threat Operations Center - Screen 2 Global Directory</title>
+    <style>
+        :root {
+            --cyber-bg: #060a13;
+            --cyber-card: #0c1322;
+            --cyber-green: #00ff66;
+            --cyber-blue: #00f0ff;
+            --cyber-red: #ff3366;
+            --cyber-yellow: #ffb800;
+            --text-main: #e2e8f0;
+            --text-muted: #475569;
+            --font-terminal: 'Courier New', Courier, monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--cyber-bg);
+            color: var(--text-main);
+            font-family: var(--font-terminal);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            border: 2px solid var(--cyber-blue);
+        }
+
+        header {
+            background: linear-gradient(90deg, #090f1c 0%, #111a2e 100%);
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--cyber-blue);
+        }
+
+        .terminal-title h1 { font-size: 1.3rem; letter-spacing: 2px; color: var(--cyber-blue); text-transform: uppercase; }
+        .terminal-title span { font-size: 0.75rem; color: var(--text-muted); display: block; }
+
+        .nav-buttons { display: flex; gap: 10px; }
+        .btn-nav {
+            background: transparent; border: 1px solid var(--cyber-blue); color: var(--cyber-blue);
+            padding: 6px 12px; cursor: pointer; font-family: var(--font-terminal); font-size: 0.75rem;
+            text-transform: uppercase; font-weight: bold; transition: all 0.2s ease;
+        }
+        .btn-nav:hover { background-color: rgba(0, 240, 255, 0.1); box-shadow: 0 0 10px var(--cyber-blue); }
+
+        .workspace { display: flex; flex: 1; height: calc(100vh - 75px); }
+
+        /* Scrollable Sidebar */
+        .sidebar {
+            width: 400px; background-color: #080d18; border-right: 1px solid rgba(0, 240, 255, 0.2);
+            padding: 20px; display: flex; flex-direction: column; gap: 15px; overflow-y: auto; max-height: 100%;
+        }
+
+        .sidebar::-webkit-scrollbar { width: 6px; }
+        .sidebar::-webkit-scrollbar-track { background: #060a13; }
+        .sidebar::-webkit-scrollbar-thumb { background: var(--cyber-blue); border-radius: 3px; }
+
+        .widget-box { background-color: var(--cyber-card); border: 1px solid rgba(0, 240, 255, 0.15); padding: 15px; border-radius: 4px; position: relative; }
+        .widget-title { font-size: 0.85rem; color: var(--cyber-blue); margin-bottom: 10px; text-transform: uppercase; border-bottom: 1px solid rgba(0, 240, 255, 0.1); padding-bottom: 5px; }
+
+        .region-selector-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+
+        /* Dropdown Select Menu for All 50 States & Global Countries */
+        .location-select {
+            width: 100%; background: #060a13; border: 1px solid var(--cyber-blue);
+            color: var(--text-main); padding: 8px; font-family: var(--font-terminal); font-size: 0.8rem;
+            border-radius: 3px; cursor: pointer; margin-top: 5px;
+        }
+
+        .map-stage {
+            flex: 1; background-color: var(--cyber-bg); position: relative;
+            display: flex; justify-content: center; align-items: center; padding: 20px; overflow: hidden;
+        }
+
+        .zoom-viewport {
+            width: 100%; height: 100%; position: relative;
+            background: radial-gradient(circle, #0c1322 0%, #060a13 85%);
+            border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 4px;
+            display: flex; justify-content: center; align-items: center;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .zoom-viewport.zoomed { transform: scale(1.5); }
+
+        .node-pin {
+            position: absolute; width: 14px; height: 14px;
+            transform: translate(-50%, -50%); cursor: pointer; z-index: 10;
+        }
+
+        .node-dot {
+            width: 10px; height: 10px; background-color: var(--cyber-red);
+            border-radius: 50%; box-shadow: 0 0 10px var(--cyber-red);
+            position: absolute; top: 2px; left: 2px; animation: pulse-dot 1.5s infinite;
+        }
+        .node-dot.stable { background-color: var(--cyber-green); box-shadow: 0 0 10px var(--cyber-green); }
+        .node-dot.elevated { background-color: var(--cyber-yellow); box-shadow: 0 0 10px var(--cyber-yellow); }
+        .node-dot.directory { background-color: var(--cyber-blue); box-shadow: 0 0 10px var(--cyber-blue); }
+
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.7; }
+        }
+
+        .node-label {
+            position: absolute; left: 16px; top: -3px;
+            background: rgba(6, 10, 19, 0.95); border: 1px solid rgba(0, 240, 255, 0.3);
+            color: var(--text-main); font-size: 0.65rem; padding: 2px 5px; white-space: nowrap;
+            pointer-events: none; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+
+        .map-tooltip {
+            position: absolute; bottom: 20px; right: 20px;
+            background: rgba(12, 19, 34, 0.95); border: 1px solid var(--cyber-blue);
+            padding: 15px; border-radius: 4px; width: 280px; pointer-events: none;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2); display: none; z-index: 20;
+        }
+
+        .terminal-footer {
+            background-color: #05080f; padding: 6px 20px; font-size: 0.75rem; color: var(--text-muted);
+            border-top: 1px solid rgba(0, 240, 255, 0.1); display: flex; justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="terminal-title">
+            <h1>Screen 2: Master Global & U.S. State Directory</h1>
+            <span id="activeRegionHeader">Focus Domain: All Regions Active</span>
+        </div>
+        <div class="nav-buttons">
+            <button class="btn-nav" onclick="toggleZoom()">🔍 Magnify Zoom</button>
+            <button class="btn-nav" onclick="window.location.href='index.html'">⬅️ Macro Map</button>
+            <button class="btn-nav" onclick="window.location.href='analytics.html'">Analytics ➡️</button>
+        </div>
+    </header>
+
+    <div class="workspace">
+        <!-- Scrollable Sidebar -->
+        <aside class="sidebar">
+            <div class="widget-box">
+                <div class="widget-title">Global Region Filter</div>
+                <div class="region-selector-grid">
+                    <button class="btn-nav" onclick="switchRegion('North America')">North America</button>
+                    <button class="btn-nav" onclick="switchRegion('Europe')">Europe</button>
+                    <button class="btn-nav" onclick="switchRegion('Asia')">Asia</button>
+                    <button class="btn-nav" onclick="switchRegion('South America')">S. America</button>
+                    <button class="btn-nav" onclick="switchRegion('Africa')">Africa</button>
+                    <button class="btn-nav" onclick="switchRegion('Oceania')">Oceania</button>
+                    <button class="btn-nav" onclick="switchRegion('Antarctica')">Antarctica</button>
+                </div>
+            </div>
+
+            <!-- Master State & Country Dropdown -->
+            <div class="widget-box">
+                <div class="widget-title">Master Directory Search</div>
+                <label style="font-size: 0.75rem; color: var(--text-muted);">Select any State, Territory, or Country:</label>
+                <select class="location-select" id="locationDropdown" onchange="jumpToLocation(this.value)">
+                    <option value="">-- Choose Location --</option>
+                </select>
+            </div>
+
+            <div class="widget-box">
+                <div class="widget-title">Threat Index Legend</div>
+                <div style="font-size: 0.75rem; display: flex; flex-direction: column; gap: 6px;">
+                    <div><span style="color:var(--cyber-red); font-weight:bold;">●</span> Critical Target (>80% Saturation)</div>
+                    <div><span style="color:var(--cyber-yellow); font-weight:bold;">●</span> Elevated Flare (40-79%)</div>
+                    <div><span style="color:var(--cyber-green); font-weight:bold;">●</span> Stable Node (<40%)</div>
+                </div>
+            </div>
+
+            <div class="widget-box" style="flex: 1;">
+                <div class="widget-title">Live Telemetry Inspector</div>
+                <div id="telemetryOutput" style="font-size: 0.8rem; line-height: 1.6; color: #94a3b8;">
+                    Select from the dropdown or hover/click any radar pin to inspect target data.
+                </div>
+            </div>
+        </aside>
+
+        <!-- Map Stage -->
+        <main class="map-stage">
+            <div class="zoom-viewport" id="zoomViewport">
+                <svg width="100%" height="100%" viewBox="0 0 800 400" style="position: absolute; opacity: 0.25;">
+                    <circle cx="400" cy="200" r="120" fill="none" stroke="var(--cyber-blue)" stroke-width="1" stroke-dasharray="3"/>
+                    <circle cx="400" cy="200" r="240" fill="none" stroke="var(--cyber-blue)" stroke-width="1" stroke-dasharray="3"/>
+                    <circle cx="400" cy="200" r="350" fill="none" stroke="var(--cyber-blue)" stroke-width="1" stroke-dasharray="3"/>
+                    <line x1="0" y1="200" x2="800" y2="200" stroke="var(--cyber-blue)" stroke-width="1" />
+                    <line x1="400" y1="0" x2="400" y2="400" stroke="var(--cyber-blue)" stroke-width="1" />
+                </svg>
+                <div id="pinsContainer" style="width: 100%; height: 100%; position: relative;"></div>
+            </div>
+
+            <div class="map-tooltip" id="mapTooltip">
+                <div style="font-size: 0.8rem; color: var(--cyber-blue); margin-bottom: 5px; text-transform: uppercase; border-bottom: 1px solid rgba(0,240,255,0.2); padding-bottom:3px;" id="tipTitle">Node</div>
+                <div style="font-size: 0.75rem; color: #94a3b8;" id="tipDetails">Details...</div>
+            </div>
+        </main>
+    </div>
+
+    <footer class="terminal-footer">
+        <div>RADAR PROTOCOL: MASTER U.S. STATE & GLOBAL COUNTRY DIRECTORY</div>
+        <div id="liveClock">00:00:00 UTC</div>
+    </footer>
+
+    <script>
+        // Comprehensive Master Database of All 50 U.S. States, Territories, and International Countries
+        const continentNodes = {
+            "North America": [
+                { name: "Alabama", type: "State Subnet Hub", status: "stable", volume: "25% Saturation", x: 65, y: 70 },
+                { name: "Alaska", type: "Arctic Defense Node", status: "elevated", volume: "52% Saturation", x: 15, y: 20 },
+                { name: "Arizona", type: "Border Grid Relay", status: "stable", volume: "31% Saturation", x: 25, y: 75 },
+                { name: "Arkansas", type: "Regional Subnet", status: "stable", volume: "29% Saturation", x: 50, y: 65 },
+                { name: "California", type: "Silicon Valley Core", status: "critical", volume: "91% Saturation", x: 10, y: 50 },
+                { name: "Colorado", type: "NORAD Relay Node", status: "elevated", volume: "60% Saturation", x: 32, y: 50 },
+                { name: "Connecticut", type: "Financial Gateway", status: "elevated", volume: "58% Saturation", x: 85, y: 40 },
+                { name: "Delaware", type: "Corporate Ledger Hub", status: "stable", volume: "35% Saturation", x: 80, y: 50 },
+                { name: "Florida", type: "Southeast Defense Grid", status: "critical", volume: "85% Saturation", x: 75, y: 85 },
+                { name: "Georgia", type: "Atlanta Cyber Hub", status: "critical", volume: "88% Saturation", x: 70, y: 75 },
+                { name: "Hawaii", type: "Pacific Outpost Relay", status: "stable", volume: "22% Saturation", x: 12, y: 90 },
+                { name: "Idaho", type: "Energy Grid Subnet", status: "stable", volume: "18% Saturation", x: 18, y: 35 },
+                { name: "Illinois", type: "Chicago Clearing Node", status: "critical", volume: "84% Saturation", x: 58, y: 45 },
+                { name: "Indiana", type: "Industrial IoT Grid", status: "elevated", volume: "48% Saturation", x: 62, y: 48 },
+                { name: "Iowa", type: "Agricultural IoT Subnet", status: "stable", volume: "24% Saturation", x: 52, y: 45 },
+                { name: "Kansas", type: "Central Routing Hub", status: "stable", volume: "30% Saturation", x: 42, y: 55 },
+                { name: "Kentucky", type: "Regional Subnet", status: "stable", volume: "32% Saturation", x: 65, y: 55 },
+                { name: "Louisiana", type: "Gulf Telecom Landing", status: "elevated", volume: "50% Saturation", x: 52, y: 80 },
+                { name: "Maine", type: "Northeast Relay", status: "stable", volume: "20% Saturation", x: 90, y: 25 },
+                { name: "Maryland", type: "Cyber Command Node", status: "critical", volume: "94% Saturation", x: 80, y: 52 },
+                { name: "Massachusetts", type: "Tech & Academic Hub", status: "elevated", volume: "72% Saturation", x: 88, y: 35 },
+                { name: "Michigan", type: "Automotive IoT Core", status: "elevated", volume: "65% Saturation", x: 65, y: 40 },
+                { name: "Minnesota", type: "Northern Grid Subnet", status: "stable", volume: "28% Saturation", x: 52, y: 30 },
+                { name: "Mississippi", type: "Regional Subnet", status: "stable", volume: "26% Saturation", x: 60, y: 75 },
+                { name: "Missouri", type: "Midwest Gateway", status: "elevated", volume: "55% Saturation", x: 52, y: 55 },
+                { name: "Montana", type: "Missile Defense Relay", status: "stable", volume: "21% Saturation", x: 25, y: 30 },
+                { name: "Nebraska", type: "Strategic Air Command", status: "elevated", volume: "45% Saturation", x: 42, y: 45 },
+                { name: "Nevada", type: "Data Center Matrix", status: "elevated", volume: "68% Saturation", x: 16, y: 52 },
+                { name: "New Hampshire", type: "Northeast Relay", status: "stable", volume: "22% Saturation", x: 88, y: 30 },
+                { name: "New Jersey", type: "Eastern Telecom Core", status: "critical", volume: "89% Saturation", x: 82, y: 45 },
+                { name: "New Mexico", type: "Los Alamos Research Lab", status: "critical", volume: "87% Saturation", x: 28, y: 70 },
+                { name: "New York", type: "Wall Street Exchange Hub", status: "critical", volume: "96% Saturation", x: 83, y: 38 },
+                { name: "North Carolina", type: "Raleigh Research Triangle", status: "critical", volume: "95% Saturation", x: 78, y: 62 },
+                { name: "North Dakota", type: "Drone Command Subnet", status: "stable", volume: "25% Saturation", x: 42, y: 30 },
+                { name: "Ohio", type: "Midwest Logistics Grid", status: "elevated", volume: "66% Saturation", x: 70, y: 48 },
+                { name: "Oklahoma", type: "Energy Subnet Hub", status: "stable", volume: "34% Saturation", x: 42, y: 65 },
+                { name: "Oregon", type: "Pacific Northwest Core", status: "elevated", volume: "56% Saturation", x: 12, y: 32 },
+                { name: "Pennsylvania", type: "Philadelphia Power Grid", status: "critical", volume: "83% Saturation", x: 78, y: 45 },
+                { name: "Rhode Island", type: "Coastal Subnet", status: "stable", volume: "20% Saturation", x: 89, y: 38 },
+                { name: "South Carolina", type: "Coastal Relay", status: "stable", volume: "38% Saturation", x: 76, y: 68 },
+                { name: "South Dakota", type: "Northern Subnet", status: "stable", volume: "21% Saturation", x: 42, y: 38 },
+                { name: "Tennessee", type: "Oak Ridge Lab Subnet", status: "elevated", volume: "61% Saturation", x: 65, y: 60 },
+                { name: "Texas", type: "Austin Energy Grid Core", status: "critical", volume: "93% Saturation", x: 38, y: 80 },
+                { name: "Utah", type: "NSA Data Center Hub", status: "critical", volume: "92% Saturation", x: 22, y: 50 },
+                { name: "Vermont", type: "Northeast Node", status: "stable", volume: "19% Saturation", x: 86, y: 30 },
+                { name: "Virginia", type: "Pentagon & AWS East Hub", status: "critical", volume: "99% Saturation", x: 80, y: 58 },
+                { name: "Washington", type: "Seattle Cloud Core", status: "critical", volume: "90% Saturation", x: 15, y: 25 },
+                { name: "West Virginia", type: "Regional Subnet", status: "stable", volume: "27% Saturation", x: 74, y: 55 },
+                { name: "Wisconsin", type: "Midwest Grid Subnet", status: "stable", volume: "33% Saturation", x: 58, y: 38 },
+                { name: "Wyoming", type: "Energy Subnet", status: "stable", volume: "20% Saturation", x: 28, y: 38 },
+                { name: "American Samoa (Territory)", type: "Pacific Territory Relay", status: "stable", volume: "28% Saturation", x: 5, y: 92 },
+                { name: "Guam (Territory)", type: "Pacific Relay Node", status: "stable", volume: "30% Saturation", x: 95, y: 95 },
+                { name: "Northern Mariana Islands (Territory)", type: "Pacific Territory Relay", status: "stable", volume: "26% Saturation", x: 91, y: 88 },
+                { name: "Puerto Rico (Territory)", type: "Caribbean Cable Landing", status: "elevated", volume: "54% Saturation", x: 92, y: 92 },
+                { name: "U.S. Virgin Islands (Territory)", type: "Caribbean Subnet", status: "stable", volume: "28% Saturation", x: 90, y: 90 },
+                { name: "Baker Island (Territory)", type: "Pacific Territory Relay", status: "stable", volume: "18% Saturation", x: 22, y: 92 },
+                { name: "Howland Island (Territory)", type: "Pacific Territory Relay", status: "stable", volume: "18% Saturation", x: 25, y: 92 },
+                { name: "Jarvis Island (Territory)", type: "Pacific Territory Relay", status: "stable", volume: "18% Saturation", x: 28, y: 92 },
+                { name: "Johnston Atoll (Territory)", type: "Pacific Territory Relay", status: "stable", volume: "18% Saturation", x: 31, y: 92 },
+                { name: "Kingman Reef (Territory)", type: "Pacific Territory Relay", status: "stable", volume: "18% Saturation", x: 34, y: 92 },
+                { name: "Midway Atoll (Territory)", type: "Pacific Territory Relay", status: "stable", volume: "18% Saturation", x: 37, y: 92 },
+                { name: "Navassa Island (Territory)", type: "Caribbean Territory Relay", status: "stable", volume: "18% Saturation", x: 85, y: 92 },
+                { name: "Palmyra Atoll (Territory)", type: "Pacific Territory Relay", status: "stable", volume: "18% Saturation", x: 40, y: 92 },
+                { name: "Wake Island (Territory)", type: "Pacific Territory Relay", status: "stable", volume: "18% Saturation", x: 43, y: 92 }
+            ],
+            "Europe": countryNodes(`Albania|Andorra|Austria|Belarus|Belgium|Bosnia and Herzegovina|Bulgaria|Croatia|Czechia|Denmark|Estonia|Finland|France|Germany|Greece|Holy See (Vatican City)|Hungary|Iceland|Ireland|Italy|Kosovo|Latvia|Liechtenstein|Lithuania|Luxembourg|Malta|Moldova|Monaco|Montenegro|Netherlands|North Macedonia|Norway|Poland|Portugal|Romania|Russia|San Marino|Serbia|Slovakia|Slovenia|Spain|Sweden|Switzerland|Ukraine|United Kingdom|Åland Islands|Faroe Islands|Gibraltar|Guernsey|Isle of Man|Jersey|Svalbard and Jan Mayen`),
+            "Asia": countryNodes(`Afghanistan|Armenia|Azerbaijan|Bahrain|Bangladesh|Bhutan|Brunei|Cambodia|China|Cyprus|Georgia|India|Indonesia|Iran|Iraq|Israel|Japan|Jordan|Kazakhstan|Kuwait|Kyrgyzstan|Laos|Lebanon|Malaysia|Maldives|Mongolia|Myanmar|Nepal|North Korea|Oman|Pakistan|Palestine|Philippines|Qatar|Saudi Arabia|Singapore|South Korea|Sri Lanka|Syria|Taiwan|Tajikistan|Thailand|Timor-Leste|Turkey|Turkmenistan|United Arab Emirates|Uzbekistan|Vietnam|Yemen|Hong Kong|Macao|Christmas Island|Cocos (Keeling) Islands|Akrotiri and Dhekelia`),
+            "South America": countryNodes(`Argentina|Bolivia|Brazil|Chile|Colombia|Ecuador|French Guiana|Guyana|Paraguay|Peru|Suriname|Uruguay|Venezuela|Falkland Islands|South Georgia and the South Sandwich Islands`),
+            "Africa": countryNodes(`Algeria|Angola|Benin|Botswana|Burkina Faso|Burundi|Cabo Verde|Cameroon|Central African Republic|Chad|Comoros|Democratic Republic of the Congo|Republic of the Congo|Côte d’Ivoire|Djibouti|Egypt|Equatorial Guinea|Eritrea|Eswatini|Ethiopia|Gabon|Gambia|Ghana|Guinea|Guinea-Bissau|Kenya|Lesotho|Liberia|Libya|Madagascar|Malawi|Mali|Mauritania|Mauritius|Morocco|Mozambique|Namibia|Niger|Nigeria|Rwanda|São Tomé and Príncipe|Senegal|Seychelles|Sierra Leone|Somalia|South Africa|South Sudan|Sudan|Tanzania|Togo|Tunisia|Uganda|Zambia|Zimbabwe|Western Sahara|Mayotte|Réunion|Saint Helena, Ascension and Tristan da Cunha|French Southern Territories|British Indian Ocean Territory`),
+            "Oceania": countryNodes(`Australia|Fiji|Kiribati|Marshall Islands|Micronesia|Nauru|New Zealand|Palau|Papua New Guinea|Samoa|Solomon Islands|Tonga|Tuvalu|Vanuatu|American Samoa|Cook Islands|French Polynesia|Guam|New Caledonia|Niue|Norfolk Island|Northern Mariana Islands|Pitcairn Islands|Tokelau|Wallis and Futuna|Ashmore and Cartier Islands|Coral Sea Islands|Heard Island and McDonald Islands|United States Minor Outlying Islands`),
+            "Antarctica": []
+        };
+
+        // Country entries are directory records, not measured threat telemetry.
+        function countryNodes(names) {
+            return names.split('|').map((name, index, all) => ({
+                name,
+                type: 'Country / area directory entry',
+                status: 'directory',
+                volume: 'No telemetry data',
+                x: 8 + (index % 8) * 12,
+                y: 12 + Math.floor(index / 8) * Math.min(13, 72 / Math.ceil(all.length / 8))
+            }));
+        }
+
+        let isZoomed = false;
+        function toggleZoom() {
+            isZoomed = !isZoomed;
+            document.getElementById('zoomViewport').classList.toggle('zoomed', isZoomed);
+        }
+
+        let currentRegion = "North America";
+        function switchRegion(regionName) {
+            currentRegion = regionName;
+            document.getElementById('activeRegionHeader').innerText = `Focus Domain: ${currentRegion} Directory`;
+            populateDropdown();
+            renderPins();
+        }
+
+        function populateDropdown() {
+            const dropdown = document.getElementById('locationDropdown');
+            const nodes = continentNodes[currentRegion] || [];
+            let optionsHtml = '<option value="">-- Select State / Country --</option>';
+            nodes.forEach(node => {
+                optionsHtml += `<option value="${node.name}">${node.name} [${node.type}]</option>`;
+            });
+            dropdown.innerHTML = optionsHtml;
+        }
+
+        function jumpToLocation(nodeName) {
+            if (!nodeName) return;
+            const nodes = continentNodes[currentRegion] || [];
+            const found = nodes.find(n => n.name === nodeName);
+            if (found) {
+                selectNode(found.name, found.type, found.volume);
+            }
+        }
+
+        function renderPins() {
+            const container = document.getElementById('pinsContainer');
+            const nodes = continentNodes[currentRegion] || continentNodes["North America"];
+            if (!nodes.length) {
+                container.innerHTML = '<div style="position:absolute;inset:0;display:grid;place-items:center;color:var(--text-muted);text-align:center;padding:24px;">Antarctica has no sovereign countries. Research stations are not countries.</div>';
+                return;
+            }
+            
+            let htmlContent = '';
+            nodes.forEach(node => {
+                const dotClass = node.status === 'critical' ? '' : (node.status === 'elevated' ? 'elevated' : 'stable');
+                htmlContent += `
+                    <div class="node-pin" style="left: ${node.x}%; top: ${node.y}%;" 
+                         onmouseenter="showTooltip('${node.name}', '${node.type}', '${node.volume}', '${node.status}')"
+                         onmouseleave="hideTooltip()"
+                         onclick="selectNode('${node.name}', '${node.type}', '${node.volume}')">
+                        <div class="node-dot ${dotClass}"></div>
+                        <div class="node-label">${node.name}</div>
+                    </div>
+                `;
+            });
+            container.innerHTML = htmlContent;
+        }
+
+        function showTooltip(name, type, volume, status) {
+            const tooltip = document.getElementById('mapTooltip');
+            const colorCode = status === 'critical' ? 'var(--cyber-red)' : (status === 'elevated' ? 'var(--cyber-yellow)' : 'var(--cyber-green)');
+            document.getElementById('tipTitle').innerText = name;
+            document.getElementById('tipDetails').innerHTML = `
+                <strong>Facility:</strong> ${type}<br>
+                <strong>Saturation:</strong> <span style="color: ${colorCode};">${volume}</span>
+            `;
+            tooltip.style.display = 'block';
+        }
+
+        function hideTooltip() { document.getElementById('mapTooltip').style.display = 'none'; }
+
+        function selectNode(name, type, volume) {
+            document.getElementById('telemetryOutput').innerHTML = `
+                <strong style="color: var(--cyber-blue); display:block; margin-bottom:5px;">[LOCKED TARGET TELEMETRY]</strong>
+                <strong>Selected Node:</strong> ${name}<br>
+                <strong>Infrastructure Profile:</strong> ${type}<br>
+                <strong>Threat Saturation:</strong> ${volume}<br><br>
+                <span style="color: var(--cyber-green);">> Node isolated and secured. Firewall active.</span>
+            `;
+        }
+
+        function updateSystemClock() {
+            document.getElementById('liveClock').innerText = new Date().toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
+        }
+        setInterval(updateSystemClock, 1000);
+        updateSystemClock();
+
+        switchRegion(currentRegion);
+    </script>
+</body>
+</html>
